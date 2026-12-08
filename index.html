@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Calculator</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f172a, #1e293b, #312e81);
+        }
+
+        .calculator {
+            width: 350px;
+            padding: 25px;
+            background: #111827;
+            border-radius: 22px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        h2 {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        #display {
+            width: 100%;
+            height: 85px;
+            margin-bottom: 20px;
+            padding: 15px;
+            border: none;
+            outline: none;
+            border-radius: 12px;
+            background: #1f2937;
+            color: white;
+            font-size: 32px;
+            text-align: right;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            height: 60px;
+            border: none;
+            border-radius: 12px;
+            background: #374151;
+            color: white;
+            font-size: 21px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #4b5563;
+            transform: scale(1.04);
+        }
+
+        .operator {
+            background: #2563eb;
+        }
+
+        .operator:hover {
+            background: #1d4ed8;
+        }
+
+        .clear {
+            background: #dc2626;
+        }
+
+        .clear:hover {
+            background: #b91c1c;
+        }
+
+        .equal {
+            background: #16a34a;
+        }
+
+        .equal:hover {
+            background: #15803d;
+        }
+
+        .zero {
+            grid-column: span 2;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="calculator">
+
+        <h2>SMART CALCULATOR</h2>
+
+        <input type="text" id="display" value="0" readonly>
+
+        <div class="buttons">
+
+            <button class="clear" onclick="clearDisplay()">AC</button>
+            <button onclick="deleteNumber()">DEL</button>
+            <button class="operator" onclick="percentage()">%</button>
+            <button class="operator" onclick="chooseOperator('/')">÷</button>
+
+            <button onclick="appendNumber('7')">7</button>
+            <button onclick="appendNumber('8')">8</button>
+            <button onclick="appendNumber('9')">9</button>
+            <button class="operator" onclick="chooseOperator('*')">×</button>
+
+            <button onclick="appendNumber('4')">4</button>
+            <button onclick="appendNumber('5')">5</button>
+            <button onclick="appendNumber('6')">6</button>
+            <button class="operator" onclick="chooseOperator('-')">−</button>
+
+            <button onclick="appendNumber('1')">1</button>
+            <button onclick="appendNumber('2')">2</button>
+            <button onclick="appendNumber('3')">3</button>
+            <button class="operator" onclick="chooseOperator('+')">+</button>
+
+            <button class="zero" onclick="appendNumber('0')">0</button>
+            <button onclick="appendDecimal()">.</button>
+            <button class="equal" onclick="calculate()">=</button>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const display = document.getElementById("display");
+
+        let firstNumber = null;
+        let operator = null;
+        let waitingForSecondNumber = false;
+
+        function appendNumber(number) {
+
+            if (display.value === "Error") {
+                clearDisplay();
+            }
+
+            if (waitingForSecondNumber) {
+                display.value = number;
+                waitingForSecondNumber = false;
+            } 
+            else if (display.value === "0") {
+                display.value = number;
+            } 
+            else {
+                display.value += number;
+            }
+        }
+
+        function appendDecimal() {
+
+            if (display.value === "Error") {
+                clearDisplay();
+            }
+
+            if (waitingForSecondNumber) {
+                display.value = "0.";
+                waitingForSecondNumber = false;
+                return;
+            }
+
+            if (!display.value.includes(".")) {
+                display.value += ".";
+            }
+        }
+
+        function chooseOperator(selectedOperator) {
+
+            if (display.value === "Error") return;
+
+            const currentNumber = parseFloat(display.value);
+
+            if (operator !== null && !waitingForSecondNumber) {
+                calculate();
+            } 
+            else {
+                firstNumber = currentNumber;
+            }
+
+            operator = selectedOperator;
+            firstNumber = parseFloat(display.value);
+            waitingForSecondNumber = true;
+        }
+
+        function calculate() {
+
+            if (operator === null || waitingForSecondNumber) {
+                return;
+            }
+
+            const secondNumber = parseFloat(display.value);
+            let result;
+
+            switch (operator) {
+
+                case "+":
+                    result = firstNumber + secondNumber;
+                    break;
+
+                case "-":
+                    result = firstNumber - secondNumber;
+                    break;
+
+                case "*":
+                    result = firstNumber * secondNumber;
+                    break;
+
+                case "/":
+                    if (secondNumber === 0) {
+                        display.value = "Error";
+                        firstNumber = null;
+                        operator = null;
+                        waitingForSecondNumber = true;
+                        return;
+                    }
+                    result = firstNumber / secondNumber;
+                    break;
+
+                default:
+                    return;
+            }
+
+            display.value = formatResult(result);
+
+            firstNumber = null;
+            operator = null;
+            waitingForSecondNumber = true;
+        }
+
+        function percentage() {
+
+            if (display.value === "Error") return;
+
+            let number = parseFloat(display.value);
+
+            display.value = formatResult(number / 100);
+            waitingForSecondNumber = true;
+        }
+
+        function deleteNumber() {
+
+            if (display.value === "Error" || waitingForSecondNumber) {
+                display.value = "0";
+                waitingForSecondNumber = false;
+                return;
+            }
+
+            if (display.value.length > 1) {
+                display.value = display.value.slice(0, -1);
+            } 
+            else {
+                display.value = "0";
+            }
+        }
+
+        function clearDisplay() {
+
+            display.value = "0";
+            firstNumber = null;
+            operator = null;
+            waitingForSecondNumber = false;
+        }
+
+        function formatResult(number) {
+
+            if (!Number.isFinite(number)) {
+                return "Error";
+            }
+
+            return parseFloat(number.toPrecision(10)).toString();
+        }
+
+        document.addEventListener("keydown", function(event) {
+
+            const key = event.key;
+
+            if (key >= "0" && key <= "9") {
+                appendNumber(key);
+            }
+
+            else if (key === ".") {
+                appendDecimal();
+            }
+
+            else if (["+", "-", "*", "/"].includes(key)) {
+                chooseOperator(key);
+            }
+
+            else if (key === "Enter" || key === "=") {
+                calculate();
+            }
+
+            else if (key === "Backspace") {
+                deleteNumber();
+            }
+
+            else if (key === "Escape") {
+                clearDisplay();
+            }
+
+            else if (key === "%") {
+                percentage();
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
+
+HTML
